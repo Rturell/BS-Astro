@@ -1,16 +1,18 @@
 ---
-import { Image } from "astro:assets";
+import Record from "./Record.astro";
 import artWork from "../../src/img/HastaElFinalDisc.jpg";
 ---
 
 <div class="disc">
     <div class="grid grid-cols-1 md:grid-cols-2 mb-8 gap-10 items-center">
         <div>
-            <Image
-                class="mb-5"
-                src={artWork}
-                alt="Hasta el final Arte de tapa"
-            />
+            <a class="disc-record mb-5" href="/escuchar/hasta-el-final">
+                <Record
+                    cover={artWork}
+                    alt="Hasta el final Arte de tapa"
+                    width={900}
+                />
+            </a>
         </div>
         <div>
             <div
@@ -26,8 +28,7 @@ import artWork from "../../src/img/HastaElFinalDisc.jpg";
                     </a>
                     <a
                         class="primary-btn text-sm"
-                        href="https://blacksmoke.fanlink.tv/HastaElFinal-BlackSmoke"
-                        target="_blank">Stream Álbum</a
+                        href="/escuchar/hasta-el-final">Stream Álbum</a
                     >
                 </div>
             </div>
@@ -88,16 +89,15 @@ import artWork from "../../src/img/HastaElFinalDisc.jpg";
 </div>
 
 <style>
+    .disc-record {
+        display: block;
+        width: 100%;
+        max-width: 810px;
+    }
+
 
     .disc {
         margin-top: 5rem;
-    }
-    img {
-        width: 100%;
-        height: auto;
-        max-width: 600px;
-        border: 15px solid white;
-        box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
     }
 
     .text-album {

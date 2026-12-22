@@ -1,0 +1,224 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Record from "../../components/Record.astro";
+import { releases } from "../../data/releases";
+
+// Se renderiza en el servidor: el header usa Clerk, que no anda en páginas estáticas
+export const prerender = false;
+
+// El primero de la lista es el último lanzamiento y va destacado arriba
+const [latest, ...rest] = releases;
+const albums = rest.filter((r) => r.type !== "Single");
+const singles = rest.filter((r) => r.type === "Single");
+const groups = [
+  { title: "Álbumes", items: albums },
+  { title: "Singles", items: singles },
+].filter((g) => g.items.length > 0);
+---
+
+<Layout
+  title="Escuchar | Black Smoke"
+  description="Toda la música de Black Smoke en Spotify, Apple Music, YouTube Music y todas las plataformas."
+>
+  <section class="discography-page">
+    <header class="discography-header">
+      <p class="eyebrow">Black Smoke · Hard Rock desde Montevideo</p>
+      <h1>Discografía</h1>
+    </header>
+
+    <a class="latest" href={`/escuchar/${latest.slug}`}>
+      <div class="latest-record">
+        <Record
+          cover={latest.cover}
+          alt={`Arte de tapa de ${latest.title} - Black Smoke`}
+          mode="peek"
+          width={900}
+        />
+      </div>
+      <div class="latest-info">
+        <p class="eyebrow">Último lanzamiento</p>
+        <h2>{latest.title}</h2>
+        <p class="meta">{latest.type} · {latest.year}</p>
+        <span class="primary-btn">Escuchar ahora</span>
+      </div>
+    </a>
+
+    {
+      groups.map((group) => (
+        <div class="group">
+          <h2 class="group-title">{group.title}</h2>
+          <ul class:list={["grid", `grid--${group.items.length}`]}>
+            {group.items.map((release) => (
+              <li>
+                <a class="release" href={`/escuchar/${release.slug}`}>
+                  <Record
+                    cover={release.cover}
+                    alt={`Arte de tapa de ${release.title} - Black Smoke`}
+                    mode="peek"
+                  />
+                  <span class="release-year" aria-hidden="true">
+                    {release.year}
+                  </span>
+                  <span class="release-title">{release.title}</span>
+                  <span class="meta">{release.type} · {release.year}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+</Layout>
+
+<style>
+  .discography-page {
+    background: var(--color-white);
+    color: var(--color-black);
+    padding: 56px 16px 112px;
+    overflow: hidden;
+  }
+
+  .discography-page > * {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--color-red);
+  }
+
+  .discography-header {
+    margin-bottom: 48px;
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 9vw, 5.5rem);
+    line-height: 0.95;
+    margin-top: 12px;
+    letter-spacing: 4px;
+  }
+
+  .meta {
+    font-size: 0.85rem;
+    color: #6b6b6b;
+  }
+
+  /* Último lanzamiento */
+  .latest {
+    display: grid;
+    gap: 32px;
+    align-items: center;
+    padding: 32px 0 72px;
+    border-top: 2px solid var(--color-black);
+    color: var(--color-black);
+  }
+
+  .latest h2 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    line-height: 1;
+    margin: 10px 0 8px;
+  }
+
+  .latest .primary-btn {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 12px 22px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Álbumes y singles */
+  .group {
+    padding-top: 32px;
+    border-top: 2px solid var(--color-black);
+  }
+
+  .group + .group {
+    margin-top: 72px;
+  }
+
+  .group-title {
+    font-size: 1.6rem;
+    margin-bottom: 32px;
+  }
+
+  .grid {
+    display: grid;
+    gap: 56px 40px;
+    padding: 0;
+  }
+
+  .release {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    color: var(--color-black);
+  }
+
+  /* Año gigante de fondo, en contorno */
+  .release-year {
+    position: absolute;
+    right: 0;
+    bottom: 1.6rem;
+    z-index: 0;
+    font-family: var(--font-title);
+    font-size: clamp(4rem, 9vw, 6.5rem);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px #d4d4d4;
+    pointer-events: none;
+    transition: -webkit-text-stroke-color 0.3s;
+  }
+
+  .release:hover .release-year {
+    -webkit-text-stroke-color: var(--color-red);
+  }
+
+  .release :global(.record) {
+    z-index: 1;
+    margin-bottom: 20px;
+  }
+
+  .release-title {
+    position: relative;
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: color 0.25s;
+  }
+
+  .release:hover .release-title {
+    color: var(--color-red);
+  }
+
+  .release .meta {
+    position: relative;
+  }
+
+  @media (min-width: 640px) {
+    .grid--2,
+    .grid--3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .latest {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 64px;
+    }
+
+    .grid--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
