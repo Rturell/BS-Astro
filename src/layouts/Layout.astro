@@ -55,6 +55,7 @@ const structuredData = {
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
@@ -108,7 +109,10 @@ const structuredData = {
   }
 
   /* Al saltar a una sección (#videos, etc.) queda justo debajo del header fijo */
+  /* Negro de fondo: Safari del iPhone pinta sus barras y el rebote del scroll con este color.
+     Todas las secciones tienen fondo propio, así que no se ve en ningún otro lado */
   html {
+    background-color: #000;
     scroll-behavior: smooth;
     scroll-padding-top: 77px;
   }
@@ -123,6 +127,7 @@ const structuredData = {
     position: relative;
     min-height: 100vh;
     margin: 0;
+    background-color: #000;
     background-attachment: fixed;
     background-size: 100vw 100vh;
   }
