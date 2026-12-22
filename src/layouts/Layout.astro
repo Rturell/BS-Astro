@@ -92,6 +92,53 @@ const structuredData = {
   </body>
 </html>
 
+<script>
+  // Fundido al hacer scroll: el contenido de cada sección de la home aparece suave al entrar
+  // en pantalla. Se anima el contenido y no la sección, así los fondos nunca cambian.
+  // Lo que ya está a la vista al cargar no se toca, y la línea de tiempo tiene su propia entrada.
+  const REVEAL_SELECTOR =
+    ".main > :not(:first-child) > :is(.container, .paper-sheet, #gallery-photoswipe) > :not([data-timeline])";
+  let revealObserver: IntersectionObserver | undefined;
+
+  function setupReveal() {
+    revealObserver?.disconnect();
+    if (!("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const items = [...document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR)].filter(
+      (el) => el.getBoundingClientRect().top > window.innerHeight,
+    );
+    if (!items.length) return;
+
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const el = entry.target as HTMLElement;
+          revealObserver!.unobserve(el);
+          el.classList.add("is-revealed");
+          // Terminado el fundido se sacan las clases: no queda ningún transform encima
+          el.addEventListener(
+            "transitionend",
+            function done(e) {
+              if (e.target !== el) return;
+              el.classList.remove("reveal", "is-revealed");
+              el.removeEventListener("transitionend", done);
+            },
+          );
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    items.forEach((el) => {
+      el.classList.add("reveal");
+      revealObserver!.observe(el);
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupReveal);
+</script>
+
 <style is:global>
   :root {
     --font-body: "Libre Franklin", sans-serif;
@@ -192,6 +239,20 @@ const structuredData = {
     h1 {
       font-size: 2.4rem;
     }
+  }
+
+  /* Fundido al hacer scroll (ver el script de arriba) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.8s ease-out,
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal.is-revealed {
+    opacity: 1;
+    transform: none;
   }
 
   .visually-hidden {
