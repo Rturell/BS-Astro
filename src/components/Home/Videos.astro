@@ -1,167 +1,356 @@
 ---
+// El primero arranca en el reproductor grande; los demás quedan en la lista
 const videos = [
-  { id: "EkZoFeufaSM", title: "Cuando Todo Cae (En Vivo, MMBox)" },
-  { id: "zkmRK2iwmUU", title: "Nada Es Igual" },
-  { id: "ulrqFU7fPzY", title: "Vuelvo a Creer (Lyric Video)" },
-  { id: "eljw9s3qIig", title: "Deja Vu (Lyric Video)" },
-  { id: "WyzgoJO-d4c", title: "Fuego (Lyric Video)" },
+  { id: "EkZoFeufaSM", title: "Cuando Todo Cae", tag: "En vivo · MMBox" },
+  { id: "zkmRK2iwmUU", title: "Nada Es Igual", tag: "Video" },
+  { id: "ulrqFU7fPzY", title: "Vuelvo a Creer", tag: "Lyric video" },
+  { id: "eljw9s3qIig", title: "Deja Vu", tag: "Lyric video" },
+  { id: "WyzgoJO-d4c", title: "Fuego", tag: "Lyric video" },
 ];
+const [first] = videos;
 ---
 
 <div id="videos">
   <div class="container">
     <div class="videos-header">
-      <h2 class="text-4xl mb-4">Videos</h2>
-      <a
-        href="https://www.youtube.com/@BlackSmokeUy"
-        target="_blank"
-        class="secondary-btn"
-      >
-        Ver canal de YouTube
+      <h2 class="text-4xl">Videos</h2>
+      <a href="https://www.youtube.com/@BlackSmokeUy" target="_blank" rel="noopener" class="videos-channel">
+        Ver canal de YouTube →
       </a>
     </div>
 
-    <div class="videos-grid">
-      {
-        videos.map((video) => (
-          <div class="video-card">
-            <button
-              class="video-facade"
-              data-video-id={video.id}
-              aria-label={`Reproducir ${video.title}`}
-            >
-              <img
-                src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
-                alt={video.title}
-                loading="lazy"
-              />
-              <span class="play-icon">▶</span>
-            </button>
-            <h3>{video.title}</h3>
-          </div>
-        ))
-      }
+    <div class="videos-layout" data-videos>
+      <div class="player">
+        <div class="player-screen" data-player-screen>
+          <button
+            type="button"
+            class="player-facade"
+            data-player-facade
+            data-video-id={first.id}
+            aria-label={`Reproducir ${first.title}`}
+          >
+            <img
+              src={`https://i.ytimg.com/vi/${first.id}/maxresdefault.jpg`}
+              alt=""
+              loading="lazy"
+              data-player-thumb
+            />
+            <span class="player-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+            </span>
+          </button>
+        </div>
+        <p class="player-tag" data-player-tag>{first.tag}</p>
+        <h3 class="player-title" data-player-title>{first.title}</h3>
+      </div>
+
+      <ol class="playlist">
+        {
+          videos.map((video, i) => (
+            <li>
+              <button
+                type="button"
+                class:list={["playlist-item", { "is-active": i === 0 }]}
+                data-video-id={video.id}
+                data-title={video.title}
+                data-tag={video.tag}
+                aria-label={`Ver ${video.title}`}
+                aria-current={i === 0 ? "true" : undefined}
+              >
+                <span class="playlist-thumb">
+                  <img src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`} alt="" loading="lazy" />
+                  <span class="playlist-now" aria-hidden="true">Reproduciendo</span>
+                </span>
+                <span class="playlist-text">
+                  <span class="playlist-title">{video.title}</span>
+                  <span class="playlist-tag">{video.tag}</span>
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </div>
 </div>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>(".video-facade").forEach((facade) => {
-    facade.addEventListener("click", () => {
-      const videoId = facade.dataset.videoId;
-      const iframe = document.createElement("iframe");
-      iframe.className = "video-embed-frame";
-      iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1`;
-      iframe.title = facade.getAttribute("aria-label") || "YouTube video";
-      iframe.allow =
-        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      iframe.allowFullscreen = true;
-      facade.replaceWith(iframe);
+  // El video recién se carga al tocarlo (la miniatura pesa mucho menos que el reproductor de YouTube)
+  function embed(videoId: string, title: string) {
+    const iframe = document.createElement("iframe");
+    iframe.className = "player-frame";
+    iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+    iframe.title = title;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    return iframe;
+  }
+
+  function setupVideos() {
+    const root = document.querySelector<HTMLElement>("[data-videos]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "true";
+
+    const screen = root.querySelector<HTMLElement>("[data-player-screen]")!;
+    const titleEl = root.querySelector<HTMLElement>("[data-player-title]")!;
+    const tagEl = root.querySelector<HTMLElement>("[data-player-tag]")!;
+    const items = root.querySelectorAll<HTMLButtonElement>(".playlist-item");
+
+    function play(videoId: string, title: string) {
+      screen.replaceChildren(embed(videoId, title));
+    }
+
+    root.querySelector<HTMLButtonElement>("[data-player-facade]")?.addEventListener("click", (e) => {
+      const facade = e.currentTarget as HTMLButtonElement;
+      play(facade.dataset.videoId!, titleEl.textContent ?? "");
     });
-  });
+
+    items.forEach((item) => {
+      item.addEventListener("click", () => {
+        items.forEach((other) => {
+          other.classList.toggle("is-active", other === item);
+          if (other === item) other.setAttribute("aria-current", "true");
+          else other.removeAttribute("aria-current");
+        });
+        titleEl.textContent = item.dataset.title ?? "";
+        tagEl.textContent = item.dataset.tag ?? "";
+        play(item.dataset.videoId!, item.dataset.title ?? "");
+        // En el celular el reproductor queda arriba de la lista: se sube hasta él
+        if (window.matchMedia("(max-width: 1023px)").matches) {
+          screen.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", setupVideos);
 </script>
 
 <style>
   #videos {
     background-color: #0b0b0b;
-    background-image:
-      radial-gradient(
-        800px circle at 90% -10%,
-        rgba(225, 29, 72, 0.18),
-        transparent 40%
-      ),
-      radial-gradient(
-        600px circle at 10% 110%,
-        rgba(255, 120, 0, 0.14),
-        transparent 45%
-      );
-    padding: 6rem 0;
+    background-image: radial-gradient(900px circle at 85% -10%, rgba(145, 47, 47, 0.28), transparent 45%);
+  }
+
+  /* .container trae el color de texto oscuro del sitio */
+  #videos .container {
+    color: var(--color-white);
   }
 
   .videos-header {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 1rem;
     margin-bottom: 2.5rem;
   }
 
   .videos-header h2 {
-    color: #fff;
+    color: var(--color-white);
     margin: 0;
   }
 
-  .videos-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  @media (min-width: 768px) {
-    .videos-grid {
-      grid-template-columns: repeat(2, 1fr);
-      max-width: none;
-    }
-  }
-
-  .video-card h3 {
-    color: #fff;
-    font-size: 1rem;
+  .videos-channel {
+    font-size: 0.8rem;
     font-weight: 600;
-    margin-top: 12px;
-    text-transform: none;
-    letter-spacing: normal;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+    transition: color 0.25s;
   }
 
-  .video-facade {
+  .videos-channel:hover {
+    color: var(--color-white);
+  }
+
+  .videos-layout {
+    display: grid;
+    gap: 32px;
+  }
+
+  /* Reproductor grande */
+  .player-screen {
     position: relative;
-    display: block;
-    width: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: 14px;
     overflow: hidden;
-    border: none;
-    padding: 0;
-    cursor: pointer;
+    border-radius: 10px;
     background: #000;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8);
   }
 
-  .video-facade img {
+  .player-facade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: #000;
+    cursor: pointer;
+  }
+
+  .player-facade img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
-    transition: opacity 0.2s ease;
+    transition:
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s;
   }
 
-  .video-facade:hover img {
-    opacity: 0.75;
+  .player-facade:hover img,
+  .player-facade:focus-visible img {
+    transform: scale(1.03);
+    opacity: 0.85;
   }
 
-  .play-icon {
+  .player-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    margin: -42px 0 0 -42px;
+    padding-left: 4px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    /* El rojo más vivo del sitio: el de la banda se pierde sobre escenarios con luz roja */
+    background: var(--color-link);
+    color: var(--color-white);
+    box-shadow:
+      0 0 0 10px rgba(0, 0, 0, 0.25),
+      0 16px 40px rgba(0, 0, 0, 0.5);
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s;
+  }
+
+  .player-facade:hover .player-play,
+  .player-facade:focus-visible .player-play {
+    transform: scale(1.08);
+    box-shadow:
+      0 0 0 16px rgba(0, 0, 0, 0.2),
+      0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  :global(.player-frame) {
     position: absolute;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4rem;
-    color: #fff;
-    width: 64px;
-    height: 64px;
-    margin: auto;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #e11d48, #ff7a18);
-    box-shadow: 0 10px 30px rgba(225, 29, 72, 0.5);
+    width: 100%;
+    height: 100%;
+    border: 0;
   }
 
-  :global(.video-embed-frame) {
-    display: block;
+  .player-tag {
+    margin: 18px 0 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #e05252;
+  }
+
+  .player-title {
+    margin: 0;
+    font-size: 1.6rem;
+    color: var(--color-white);
+  }
+
+  /* Lista */
+  .playlist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0;
+  }
+
+  .playlist-item {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
     width: 100%;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-white);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.25s;
+  }
+
+  .playlist-item:hover,
+  .playlist-item:focus-visible {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .playlist-item.is-active {
+    background: rgba(145, 47, 47, 0.22);
+  }
+
+  .playlist-thumb {
+    position: relative;
+    display: block;
     aspect-ratio: 16 / 9;
-    border-radius: 14px;
-    border: none;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #000;
+  }
+
+  .playlist-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .playlist-now {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .playlist-item.is-active .playlist-now {
+    display: grid;
+  }
+
+  .playlist-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .playlist-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .playlist-tag {
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  @media (min-width: 1024px) {
+    .videos-layout {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .playlist-item {
+      grid-template-columns: 120px minmax(0, 1fr);
+    }
   }
 </style>
