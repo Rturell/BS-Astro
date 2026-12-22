@@ -120,7 +120,7 @@ export const releases: Release[] = [
     slug: "black-smoke",
     title: "Black Smoke",
     type: "Álbum",
-    year: "2014",
+    year: "2015",
     cover: blackSmokeCover,
     links: {
       spotify: "https://open.spotify.com/album/25cTFtOI1XZqHbgH7AVwem",
