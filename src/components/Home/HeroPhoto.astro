@@ -3,13 +3,16 @@ import { Image } from "astro:assets";
 
 // Para cambiar la foto de portada: importar otra imagen de src/img acá
 // y ajustar qué parte de la foto queda a la vista (horizontal y vertical).
-import photo from "../../img/Black_Smoke_2025.jpg";
-const photoPosition = { desktop: "50% 55%", mobile: "62% 30%" };
+// En el celular la foto horizontal entra entera de alto: mobileZoom la agranda
+// desde el punto de mobile para recortar techo o piso.
+import photo from "../../img/hero-live.jpg";
+const photoPosition = { desktop: "50% 62%", mobile: "50% 78%" };
+const mobileZoom = 1.2;
 ---
 
 <section
   class="hero"
-  style={`--photo-pos: ${photoPosition.desktop}; --photo-pos-mobile: ${photoPosition.mobile};`}
+  style={`--photo-pos: ${photoPosition.desktop}; --photo-pos-mobile: ${photoPosition.mobile}; --photo-zoom-mobile: ${mobileZoom};`}
 >
   <div class="hero-media" aria-hidden="true">
     <Image
@@ -34,14 +37,14 @@ const photoPosition = { desktop: "50% 55%", mobile: "62% 30%" };
 
 <style>
   .hero {
-    --header-height: 65px;
+    --header-height: 77px;
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     min-height: 560px;
     /* Pantalla completa menos el header (más alto en lg, con el menú visible) */
-    height: calc(100svh - var(--header-height, 65px));
+    height: calc(100svh - var(--header-height, 77px));
     max-height: 920px;
     overflow: hidden;
     background-color: var(--color-black);
@@ -50,7 +53,7 @@ const photoPosition = { desktop: "50% 55%", mobile: "62% 30%" };
 
   @media (min-width: 1024px) {
     .hero {
-      --header-height: 133px;
+      --header-height: 149px;
     }
   }
 
@@ -162,6 +165,8 @@ const photoPosition = { desktop: "50% 55%", mobile: "62% 30%" };
   @media (max-width: 779px) {
     .hero-photo {
       object-position: var(--photo-pos-mobile);
+      transform: scale(var(--photo-zoom-mobile, 1));
+      transform-origin: var(--photo-pos-mobile);
     }
 
     .hero-shade {

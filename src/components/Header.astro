@@ -7,15 +7,24 @@ import {
   UserButton,
   SignInButton,
 } from "@clerk/astro/components";
----
+import { socials } from "../data/socials";
 
-<script
-  src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.8.2/dist/alpine.min.js"
-  defer></script>
+const links = [
+  { href: "/#nosotros", label: "Nosotros" },
+  { href: "/#music", label: "Música" },
+  { href: "/#videos", label: "Videos" },
+  { href: "/#shows", label: "Shows" },
+  { href: "/apoyos", label: "Tu Apoyo" },
+  { href: "/smokers", label: "Fuego" },
+  { href: "/#news", label: "Noticias" },
+  { href: "/#gallery", label: "Fotos" },
+  { href: "/#contacto", label: "Contacto" },
+];
+const merchUrl = "https://blacksmokeuy.myshopify.com/";
+---
 
 <header
   id="site-header"
-  x-data="{ open: false }"
   class="sticky top-0 z-50 w-full bg-black text-white shadow"
   transition:persist
 >
@@ -24,7 +33,7 @@ import {
   <!-- ===================== -->
   <div class="border-b border-neutral-700">
     <div
-      class="relative h-[64px] lg:h-[76px] max-w-screen-xl mx-auto px-4 lg:px-6 flex items-center"
+      class="relative h-[76px] lg:h-[92px] max-w-screen-xl mx-auto px-4 lg:px-6 flex items-center"
     >
       <!-- Logo centrado -->
       <div class="absolute inset-0 flex items-center justify-center">
@@ -40,19 +49,16 @@ import {
       <!-- Mobile: hamburguesa -->
       <button
         class="lg:hidden z-10"
-        @click="open = !open"
-        aria-label="Toggle menu"
+        type="button"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
       >
-        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path
-            x-show="!open"
             fill-rule="evenodd"
             d="M3 5h14v2H3V5zm0 4h14v2H3V9zm0 4h14v2H3v-2z"></path>
-          <path
-            x-show="open"
-            fill-rule="evenodd"
-            d="M4.293 4.293 10 8.586l5.707-4.293 1.414 1.414L11.414 10l5.707 5.707-1.414 1.414L10 11.414l-5.707 5.707-1.414-1.414L8.586 10 2.879 4.293z"
-          ></path>
         </svg>
       </button>
 
@@ -92,71 +98,306 @@ import {
   <nav
     class="hidden lg:flex max-w-screen-xl mx-auto px-4 lg:px-6 h-[56px] items-center justify-center gap-2"
   >
-    <a class="nav-link" href="/#nosotros">Nosotros</a>
-    <a class="nav-link" href="/#music">Música</a>
-    <a class="nav-link" href="/#videos">Videos</a>
-    <a class="nav-link" href="/#shows">Shows</a>
-    <a class="nav-link" href="/apoyos">Tu Apoyo</a>
-    <a class="nav-link" href="/smokers">Fuego</a>
-    <!-- <a class="nav-link" href="/mapa">Mapa</a> -->
-    <a class="nav-link" href="/#news">Noticias</a>
-    <a class="nav-link" href="/#gallery">Fotos</a>
-    <a class="nav-link" href="/#contacto">Contacto</a>
-    <a
-      class="nav-link bg-white text-black"
-      href="https://blacksmokeuy.myshopify.com/"
-      target="_blank"
-    >
-      Merch
-    </a>
+    {links.map((link) => <a class="nav-link" href={link.href}>{link.label}</a>)}
+    <a class="nav-link bg-white text-black" href={merchUrl} target="_blank">Merch</a>
   </nav>
 
-  <!-- Mobile drawer -->
-  <div
-    x-show="open"
-    x-cloak
-    x-transition
-    @click.outside="open = false"
-    class="lg:hidden bg-black border-t border-neutral-700"
-  >
-    <nav class="flex flex-col px-4 py-4 gap-2">
-      <a class="nav-link" href="/#nosotros" @click="open = false">Nosotros</a>
-      <a class="nav-link" href="/#music" @click="open = false">Música</a>
-      <a class="nav-link" href="/#videos" @click="open = false">Videos</a>
-      <a class="nav-link" href="/#shows" @click="open = false">Shows</a>
-      <a class="nav-link" href="/apoyos" @click="open = false">Tu Apoyo</a>
-      <a class="nav-link" href="/smokers" @click="open = false">Fuego</a>
-      <!-- <a class="nav-link" href="/mapa" @click="open = false">Mapa</a> -->
-      <a class="nav-link" href="/#news" @click="open = false">Noticias</a>
-      <a class="nav-link" href="/#gallery" @click="open = false">Fotos</a>
-      <a class="nav-link" href="/#contacto" @click="open = false">Contacto</a>
-      <a
-        class="nav-link bg-white text-black"
-        href="https://blacksmokeuy.myshopify.com/"
-        target="_blank"
-      >
-        Merch
-      </a>
-    </nav>
+  <!-- Mobile: menú lateral -->
+  <div id="mobile-menu" class="drawer lg:hidden" inert>
+    <div class="drawer-backdrop" data-menu-close></div>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Menú" tabindex="-1">
+      <div class="drawer-top">
+        <a href="/" aria-label="Black Smoke">
+          <Image src={logo} alt="" class="drawer-logo" />
+        </a>
+        <button type="button" class="drawer-close" aria-label="Cerrar menú" data-menu-close>
+          <svg viewBox="0 0 20 20" width="22" height="22" fill="currentColor" aria-hidden="true">
+            <path
+              d="M4.293 4.293 10 8.586l5.707-4.293 1.414 1.414L11.414 10l5.707 5.707-1.414 1.414L10 11.414l-5.707 5.707-1.414-1.414L8.586 10 2.879 4.293z"
+            ></path>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="drawer-nav">
+        {
+          links.map((link, i) => (
+            <a class="drawer-link" href={link.href} style={`--i: ${i}`}>
+              {link.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="drawer-bottom">
+        <a class="drawer-merch" href={merchUrl} target="_blank" rel="noopener">Merch</a>
+        <ul class="drawer-socials">
+          {
+            socials.map((social) => (
+              <li>
+                <a href={social.href} target="_blank" rel="noopener" aria-label={social.name}>
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d={social.path} />
+                  </svg>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
   </div>
 </header>
 
+<script>
+  // Menú lateral del celular: abre con la hamburguesa y se cierra con la cruz, al tocar
+  // el fondo, al elegir un ítem, con Escape o al cambiar de página
+  function setupMobileMenu() {
+    const header = document.getElementById("site-header");
+    if (!header || header.dataset.menuReady) return;
+    header.dataset.menuReady = "true";
+
+    const toggle = header.querySelector<HTMLButtonElement>("[data-menu-toggle]")!;
+    const drawer = header.querySelector<HTMLElement>("#mobile-menu")!;
+    const isOpen = () => header!.classList.contains("menu-open");
+
+    function setOpen(open: boolean) {
+      header!.classList.toggle("menu-open", open);
+      drawer.inert = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      // La página de atrás no se mueve mientras el menú está abierto
+      document.documentElement.classList.toggle("menu-locked", open);
+      // El foco va al panel (no a un ítem) para que el teclado arranque ahí sin marcar nada
+      if (open) drawer.querySelector<HTMLElement>(".drawer-panel")?.focus({ preventScroll: true });
+    }
+
+    toggle.addEventListener("click", () => setOpen(!isOpen()));
+    drawer.addEventListener("click", (e) => {
+      const target = e.target as HTMLElement;
+      if (target.closest("[data-menu-close]") || target.closest(".drawer-link")) setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    // El header persiste entre páginas: al navegar queda cerrado
+    document.addEventListener("astro:after-swap", () => setOpen(false));
+  }
+
+  document.addEventListener("astro:page-load", setupMobileMenu);
+</script>
+
 <style>
   .nav-link {
-    @apply uppercase px-4 py-2 rounded-lg transition;
-    font-size: 0.8rem;
-    font-weight: 400;
+    @apply uppercase px-3 xl:px-4 py-2 rounded-lg transition;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* En pantallas medianas los 10 ítems entran justo: más grandes desde xl */
+  @media (min-width: 1280px) {
+    .nav-link {
+      font-size: 0.9rem;
+    }
   }
 
   .nav-link:not(.bg-white) {
-    color: rgba(255, 255, 255, 0.65);
+    color: rgba(255, 255, 255, 0.75);
   }
 
   .nav-link:not(.bg-white):hover {
     color: #ffffff;
   }
 
-  [x-cloak] {
-    display: none !important;
+  /* Menú lateral */
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+  }
+
+  /* El header tiene su propia capa (z-50): abierto el menú, va por encima del
+     reproductor y la cerveza flotantes */
+  #site-header.menu-open {
+    z-index: 90;
+  }
+
+  #site-header.menu-open .drawer {
+    pointer-events: auto;
+  }
+
+  .drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  .drawer-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: min(86vw, 380px);
+    padding: 22px 28px 28px;
+    overflow-y: auto;
+    background: #0b0b0b;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 20px 0 60px rgba(0, 0, 0, 0.6);
+    transform: translateX(-100%);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #site-header.menu-open .drawer-backdrop {
+    opacity: 1;
+  }
+
+  .drawer-panel:focus {
+    outline: none;
+  }
+
+  #site-header.menu-open .drawer-panel {
+    transform: none;
+  }
+
+  .drawer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 22px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .drawer-logo {
+    height: 26px;
+    width: auto;
+  }
+
+  .drawer-close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--color-white);
+    background: rgba(255, 255, 255, 0.08);
+    transition: background-color 0.25s;
+  }
+
+  .drawer-close:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .drawer-nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Ítems grandes que entran uno detrás de otro */
+  .drawer-link {
+    padding: 9px 0;
+    font-family: var(--font-title);
+    font-size: 1.15rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--color-white);
+    opacity: 0;
+    transform: translateX(-16px);
+    transition:
+      opacity 0.4s,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.2s;
+  }
+
+  #site-header.menu-open .drawer-link {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(0.12s + var(--i) * 0.04s), calc(0.12s + var(--i) * 0.04s), 0s;
+  }
+
+  .drawer-link:hover,
+  .drawer-link:focus-visible {
+    color: #e05252;
+  }
+
+  .drawer-bottom {
+    margin-top: auto;
+    padding-top: 28px;
+  }
+
+  .drawer-merch {
+    display: block;
+    padding: 14px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--color-black);
+    background: var(--color-white);
+    border-radius: 8px;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  .drawer-merch:hover {
+    background: var(--color-red);
+    color: var(--color-white);
+  }
+
+  .drawer-socials {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 22px;
+    padding: 0;
+  }
+
+  .drawer-socials a {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    transition:
+      color 0.25s,
+      background-color 0.25s,
+      border-color 0.25s;
+  }
+
+  .drawer-socials a:hover {
+    color: var(--color-white);
+    background: var(--color-red);
+    border-color: var(--color-red);
+  }
+
+  .drawer-socials svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  :global(html.menu-locked),
+  :global(html.menu-locked body) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer-backdrop,
+    .drawer-panel,
+    .drawer-link {
+      transition: none;
+    }
   }
 </style>

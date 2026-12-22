@@ -25,24 +25,30 @@ const { cover, alt, mode = "peek", width = 700 } = Astro.props;
 </div>
 
 <script>
-  // Al entrar en pantalla, el vinilo asoma (una sola vez)
+  // Al entrar en pantalla, el vinilo asoma (una sola vez). En pantallas táctiles, donde
+  // no hay hover, además sale del todo y gira mientras está a la vista.
   function watchRecords() {
-    const records = document.querySelectorAll<HTMLElement>("[data-record]:not(.is-out)");
+    const records = document.querySelectorAll<HTMLElement>("[data-record].record--peek:not([data-watched])");
     if (!("IntersectionObserver" in window)) {
       records.forEach((r) => r.classList.add("is-out"));
       return;
     }
+    const touch = window.matchMedia("(hover: none)").matches;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("is-out");
-          observer.unobserve(entry.target);
+          const record = entry.target as HTMLElement;
+          if (entry.isIntersecting) record.classList.add("is-out");
+          if (touch) record.classList.toggle("is-playing", entry.isIntersecting);
+          else if (entry.isIntersecting) observer.unobserve(record);
         }
       },
       { threshold: 0.45 },
     );
-    records.forEach((r) => observer.observe(r));
+    records.forEach((r) => {
+      r.dataset.watched = "true";
+      observer.observe(r);
+    });
   }
 
   document.addEventListener("astro:page-load", watchRecords);
@@ -55,18 +61,19 @@ const { cover, alt, mode = "peek", width = 700 } = Astro.props;
     aspect-ratio: 1 / 0.74;
   }
 
+  /* Cuadrados por el alto del contenedor (su proporción ya da ancho = alto). Con
+     aspect-ratio en elementos absolutos, Safari de iPhone los estira y el vinilo queda ovalado */
   .record-sleeve,
   .record-disc-track {
     position: absolute;
     top: 0;
     left: 0;
     width: 74%;
-    aspect-ratio: 1;
+    height: 100%;
   }
 
   .record-sleeve {
     z-index: 2;
-    height: auto;
     object-fit: cover;
     box-shadow:
       0 1px 2px rgba(0, 0, 0, 0.12),
@@ -194,6 +201,15 @@ const { cover, alt, mode = "peek", width = 700 } = Astro.props;
   .record--peek:hover .record-disc,
   :global(a:hover) .record--peek .record-disc,
   :global(a:focus-visible) .record--peek .record-disc {
+    animation-play-state: running;
+  }
+
+  /* Pantallas táctiles: sale del todo y gira mientras se ve */
+  .record--peek.is-playing .record-disc-track {
+    transform: translateX(35%);
+  }
+
+  .record--peek.is-playing .record-disc {
     animation-play-state: running;
   }
 
