@@ -4,6 +4,7 @@ import { ClientRouter } from "astro:transitions";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import MiniPlayer from "../components/MiniPlayer.astro";
+import BeerButton from "../components/BeerButton.astro";
 import ogSource from "../img/Black_Smoke_2025_1.jpg";
 
 interface Props {
@@ -79,12 +80,14 @@ const structuredData = {
     />
 
     <ClientRouter />
+    <slot name="head" />
   </head>
   <body>
     <Header />
     <slot />
     <Footer />
     <MiniPlayer />
+    <BeerButton />
   </body>
 </html>
 

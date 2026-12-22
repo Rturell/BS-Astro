@@ -17,9 +17,6 @@ export default defineConfig({
   site: 'https://blacksmoke.com.uy',
   output: 'server',
   adapter: vercel(),
-  image: {
-    domains: ['i.ibb.co'],
-  },
   integrations: [
     react(),
     tailwind(),

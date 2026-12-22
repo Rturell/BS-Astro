@@ -3,7 +3,7 @@ layout: '../../layouts/NewsLayout.astro'
 author: Rodrigo Turell
 date: Viernes, 17 de Mayo, 2024
 title: Hola Buenos Aires! 🇦🇷
-img: 'https://i.ibb.co/F03vPbr/Afiche-Melonio-Bar.jpg'
+img: 'afiche-melonio-bar.jpg'
 alt: Afiche del show. 23 de Agosto, Black Smoke en Santa Lucía. 
 description: ¿Por qué tan elegante Homero? Porque nos vamos a Buenos Aires chabón! Antes que nada les comentamos que esta noticia...
 ---
@@ -31,7 +31,7 @@ Finalmente tenemos afiche y entradas! Si estás con ganas de ir podés comprar t
 No queda nada, nos vemos en BsAs!!  🔥🔥 
 
 
-![Afiche del show. Sábado 15 de Junio Black Smoke en Galar Bar](https://i.ibb.co/F03vPbr/Afiche-Melonio-Bar.jpg)
+![Afiche del show. Sábado 15 de Junio Black Smoke en Galar Bar](/news/afiche-melonio-bar.jpg)
 
 
 

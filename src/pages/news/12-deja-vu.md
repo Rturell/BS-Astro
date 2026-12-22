@@ -3,7 +3,7 @@ layout: '../../layouts/NewsLayout.astro'
 author: Rodrigo Turell
 date: Lunes, 08 de Setiembre, 2025
 title: 🎶 Deja Vu – Nuevo Single!
-img: 'https://i.ibb.co/TDy1f29L/BLACK-SMOKE-DEJA-VU.jpg'
+img: 'black-smoke-deja-vu.jpg'
 alt: Arte de tapa del single Deja Vu de Black Smoke
 description: Deja Vu es nuestro segundo single y a partir de hoy lo podés escuchar en tu plataforma de streaming favorita...
 ---
@@ -17,7 +17,7 @@ description: Deja Vu es nuestro segundo single y a partir de hoy lo podés escuc
 
 </div>
 
-![Arte de tapa, Deja Vu](https://i.ibb.co/TDy1f29L/BLACK-SMOKE-DEJA-VU.jpg)
+![Arte de tapa, Deja Vu](/news/black-smoke-deja-vu.jpg)
 
 <div class="row">
 		<a href="/escuchar/deja-vu" class="text-black bg-white hover:bg-black hover:text-white focus:ring-4 focus:ring-black-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-5 focus:outline-none">ESCUCHAR DEJA VU 🔥 </a>

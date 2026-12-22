@@ -3,7 +3,7 @@ layout: '../../layouts/NewsLayout.astro'
 author: Rodrigo Turell
 date: VIERNES, 16 DE AGOSTO, 2024
 title: Nuevo Show en Montevideo!!!
-img: 'https://i.ibb.co/72SnT97/Black-Smoke-News.png'
+img: 'black-smoke-news.png'
 alt: Afiche del show. 6 de Setiembre, Black Smoke en Mandrágora. 
 description: Está vez dentro del Cíclo "El Grito de la Mandrágora", que se está llevando a cabo en la Casa Cultural Mandrágora...
 ---
@@ -20,7 +20,7 @@ La capacidad es limitada así que si querés asegurar tu entrada podés comprarl
 Nos vemos pronto!!!
 
 
-![Afiche del show. Viernes 6 de Setiembre Black Smoke y Tensión en Mandrágora](https://i.ibb.co/6DB9JvR/Black-Smoke-Tensio-n.jpg)
+![Afiche del show. Viernes 6 de Setiembre Black Smoke y Tensión en Mandrágora](/news/black-smoke-tensio-n.jpg)
 
 
 <style>

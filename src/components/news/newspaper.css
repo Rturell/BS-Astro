@@ -1,0 +1,71 @@
+/* Papel y tinta, compartido por las noticias, /allnews y la sección de la home */
+.paper {
+  --paper: #f3eee3;
+  --ink: #1b1815;
+  --ink-soft: #5b544b;
+  --rule: rgba(27, 24, 21, 0.25);
+  --font-headline: "Playfair Display", Georgia, serif;
+  --font-paper: "Source Serif 4", Georgia, serif;
+  position: relative;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-paper);
+}
+
+/* Grano de papel */
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* Variante en blanco, sin grano (home y /allnews) */
+.paper--white {
+  --paper: #ffffff;
+}
+
+.paper--white::before {
+  display: none;
+}
+
+.paper > * {
+  position: relative;
+}
+
+/* Mismo ancho que .container en el resto del sitio */
+.paper .paper-sheet {
+  width: 90%;
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 32px 0 80px;
+  color: var(--ink);
+}
+
+.paper .kicker {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--color-red);
+}
+
+.paper .headline {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.paper .dateline {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}

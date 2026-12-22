@@ -3,12 +3,12 @@ layout: '../../layouts/NewsLayout.astro'
 author: Rodrigo Turell
 date: Sábado, 16 de Diciembre, 2023
 title: Estamos grabando!
-img: 'https://i.ibb.co/k3XhZmv/PHOTO-2023-10-22-18-45-57.jpg'
+img: 'photo-2023-10-22-18-45-57.jpg'
 alt: Black Smoke en Mastodonte Etudio
 description: Ya comenzamos el proceso de grabación de cuatro nuevos temas que van a formar parte de nuestro tercer trabajo discografico...
 ---
 
-![Flyer: Invitanos una cervecita](https://i.ibb.co/k3XhZmv/PHOTO-2023-10-22-18-45-57.jpg)
+![Flyer: Invitanos una cervecita](/news/photo-2023-10-22-18-45-57.jpg)
 
 <br>
 

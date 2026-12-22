@@ -3,7 +3,7 @@ layout: '../../layouts/NewsLayout.astro'
 author: Rodrigo Turell
 date: Domingo, 20 de Abril, 2026
 title: 🎶 Nada Es Igual – Nuevo Single!
-img: 'https://i.ibb.co/TDPckwBG/bs-NADA.jpg'
+img: 'bs-nada.jpg'
 alt: Arte de tapa del single Nada Es Igual de Black Smoke
 description: Hoy lanzamos Nada Es Igual! Un nuevo tema que marca el cierre de esta etapa. Ya estamos trabajando en nuevas canciones con la mirada puesta en...
 ---
@@ -20,7 +20,7 @@ description: Hoy lanzamos Nada Es Igual! Un nuevo tema que marca el cierre de es
 
 <div class="row">
 	<a href="/escuchar/nada-es-igual">
-		<img src="https://i.ibb.co/TDPckwBG/bs-NADA.jpg" alt="Arte de tapa, Nada Es Igual" />
+		<img src="/news/bs-nada.jpg" alt="Arte de tapa, Nada Es Igual" />
 	</a>
 </div>
 

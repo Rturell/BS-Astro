@@ -2,12 +2,12 @@
 layout: '../../layouts/NewsLayout.astro'
 date: DOMINGO, 15 DE OCTUBRE, 2023
 title: Nos invitas una cervecita?
-img: 'https://i.ibb.co/FgHZwLm/Black-Smoke-Can-Shopify.webp'
+img: 'black-smoke-can-shopify.webp'
 alt: Imagen de una lata de cerveza con el texto "Aguante Black Smoke"
 description: Te contamos que estamos a nada de empezar a grabar nuestro tercer disco de estudio y estamos muy emocionados! Para financiarlo...
 ---
 
-![Flyer: Invitanos una cervecita](https://i.ibb.co/FgHZwLm/Black-Smoke-Can-Shopify.webp)
+![Flyer: Invitanos una cervecita](/news/black-smoke-can-shopify.webp)
 
 <br>
 

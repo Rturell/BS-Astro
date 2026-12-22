@@ -3,7 +3,7 @@ layout: '../../layouts/NewsLayout.astro'
 author: Rodrigo Turell
 date: Sábado, 20 de Enero, 2024
 title: Black Smoke En Perspectiva.
-img: 'https://i.ibb.co/kJBg4C3/Black-Smoke-En-Perspectiva.png'
+img: 'black-smoke-en-perspectiva.png'
 alt: Andres Nion y Rodrigo Turell en los estudios de En Perspectiva
 description: El Viernes 19 de enero fuimos invitados por Gabriela Pintos a su espacio ¨La Conversación¨ dentro de En Perspectiva....
 ---
@@ -23,9 +23,9 @@ Estuvimos hablando de la banda, sus comienzos, nuestros procesos de composición
 
 <img></img>
 
-![Gabriela Pintos, Andres Nion y Rodrigo Turell en los estudios de Radio Mundo, En Perspectiva](https://i.ibb.co/MRSWDGx/GEOu-A2-KX0-AAzv9w.jpg "Andres Nion y Rodrigo Turell en los estudios de Radio Mundo, En Perspectiva")
+![Gabriela Pintos, Andres Nion y Rodrigo Turell en los estudios de Radio Mundo, En Perspectiva](/news/geou-a2-kx0-aazv9w.jpg "Andres Nion y Rodrigo Turell en los estudios de Radio Mundo, En Perspectiva")
 
-![Andres Nion y Rodrigo Turell en los estudios de Radio Mundo, En Perspectiva](https://i.ibb.co/xX1vg0j/GEOt6m-GW0-AAI5jz.jpg "Andres Nion y Rodrigo Turell en los estudios de Radio Mundo, En Perspectiva")
+![Andres Nion y Rodrigo Turell en los estudios de Radio Mundo, En Perspectiva](/news/geot6m-gw0-aai5jz.jpg "Andres Nion y Rodrigo Turell en los estudios de Radio Mundo, En Perspectiva")
 
 
 <style>
