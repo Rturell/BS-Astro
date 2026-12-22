@@ -1,61 +1,318 @@
-<section id="shows">
-    <div class="container">
-        <h2 class="text-center text-white text-4xl mb-20">PRÓXIMOS SHOWS</h2>
-        <div id="shows-widget-container"></div>
-        <template id="shows-widget-template">
-            <a
-                class="bit-widget-initializer"
-                data-artist-name="id_1809032"
-                data-font="Helvetica"
-                data-language="es"
-                data-display-details="false"
-                data-text-color="rgba(255,255,255,1)"
-                data-background-color="rgba(16,15,17,1)"
-                data-separator-color="rgba(255,255,255,1)"
-                data-popup-background-color="rgba(255,255,255,1)"
-                data-link-color="rgba(116,157,228,1)"
-                data-link-text-color="rgba(5,0,0,1)"
-                data-display-past-dates="true"
-            ></a>
-        </template>
+---
+// Los shows salen de Bandsintown al cargar la página: lo que se sube ahí aparece acá solo.
+const artistId = "id_1809032";
+const artistUrl = "https://www.bandsintown.com/a/1809032";
+---
+
+<section id="shows" data-shows data-artist={artistId} data-artist-url={artistUrl}>
+  <div class="container">
+    <h2 class="shows-heading">Próximos shows</h2>
+
+    <div class="shows-status" data-shows-status>
+      <p class="shows-loading">Cargando shows…</p>
     </div>
+    <ul class="shows-list" data-shows-upcoming></ul>
+
+    <div class="shows-past" data-shows-past hidden>
+      <h3 class="shows-past-heading">Últimos shows</h3>
+      <ul class="shows-list shows-list--past" data-shows-past-list></ul>
+      <!-- La API de Bandsintown solo devuelve los últimos meses: el historial completo está en su página -->
+      <a class="shows-all" href={`${artistUrl}/past-events`} target="_blank" rel="noopener">
+        Ver todos los shows →
+      </a>
+    </div>
+  </div>
 </section>
 
-<script is:inline>
-    (function () {
-        function resetShowsWidget() {
-            const container = document.getElementById("shows-widget-container");
-            const template = document.getElementById("shows-widget-template");
-            if (!container || !template) return;
+<script>
+  interface BitEvent {
+    datetime: string;
+    url: string;
+    title?: string;
+    venue: { name: string; city: string; region?: string; country: string };
+    offers: { type: string; url: string; status: string }[];
+  }
 
-            // Bandsintown's script sets up its own MutationObserver
-            // (window.BIT.widgetInitializer) that watches for new
-            // .bit-widget-initializer elements and transforms them — it
-            // only needs to load once. Astro's view transitions revert
-            // this element back to its pristine <a> on repeat visits (the
-            // page's own HTML is always the untransformed version), so we
-            // just need to put a fresh one back; the observer handles the
-            // rest. Re-loading the whole script instead double-boots its
-            // widget bundle and visibly breaks its rendering.
-            container.innerHTML = "";
-            container.appendChild(template.content.cloneNode(true));
+  // Bandsintown pide un app_id; el widget oficial usa "js_" + el dominio del sitio
+  const APP_ID = "js_blacksmoke.com.uy";
+  const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
-            if (!document.getElementById("bandsintown-widget-script")) {
-                const script = document.createElement("script");
-                script.id = "bandsintown-widget-script";
-                script.charset = "utf-8";
-                script.src = "https://widget.bandsintown.com/main.min.js";
-                document.body.appendChild(script);
-            }
-        }
+  async function fetchEvents(artist: string, date: string): Promise<BitEvent[]> {
+    const url = `https://rest.bandsintown.com/artists/${artist}/events?app_id=${APP_ID}&date=${date}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Bandsintown ${res.status}`);
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  }
 
-        document.addEventListener("astro:page-load", resetShowsWidget);
-    })();
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function showItem(event: BitEvent, past: boolean) {
+    // La fecha viene en hora local del lugar, sin zona: se lee tal cual
+    const [datePart, timePart = ""] = event.datetime.split("T");
+    const [year, month, day] = datePart.split("-").map(Number);
+    const weekday = new Date(year, month - 1, day).getDay();
+    const time = timePart.slice(0, 5);
+
+    const li = el("li", "show");
+    const date = el("div", "show-date");
+    date.append(el("span", "show-day", String(day)), el("span", "show-month", MONTHS[month - 1]));
+    if (past) date.append(el("span", "show-year", String(year)));
+
+    const info = el("div", "show-info");
+    info.append(el("p", "show-venue", event.venue.name));
+    const place = [event.venue.city, event.venue.country === "Uruguay" ? "" : event.venue.country]
+      .filter(Boolean)
+      .join(", ");
+    const when = past ? place : `${WEEKDAYS[weekday]} ${time && time !== "00:00" ? `· ${time} h · ` : "· "}${place}`;
+    info.append(el("p", "show-place", when));
+
+    li.append(date, info);
+
+    if (!past) {
+      const tickets = event.offers.find((o) => o.type === "Tickets" && o.status === "available");
+      const link = el("a", tickets ? "show-btn show-btn--solid" : "show-btn", tickets ? "Entradas" : "Más info");
+      (link as HTMLAnchorElement).href = tickets?.url ?? event.url;
+      (link as HTMLAnchorElement).target = "_blank";
+      (link as HTMLAnchorElement).rel = "noopener";
+      li.append(link);
+    }
+    return li;
+  }
+
+  async function setupShows() {
+    const section = document.querySelector<HTMLElement>("[data-shows]");
+    if (!section || section.dataset.ready) return;
+    section.dataset.ready = "true";
+
+    const artist = section.dataset.artist!;
+    const artistUrl = section.dataset.artistUrl!;
+    const status = section.querySelector<HTMLElement>("[data-shows-status]")!;
+    const upcomingList = section.querySelector<HTMLElement>("[data-shows-upcoming]")!;
+    const past = section.querySelector<HTMLElement>("[data-shows-past]")!;
+    const pastList = section.querySelector<HTMLElement>("[data-shows-past-list]")!;
+
+    try {
+      const upcoming = await fetchEvents(artist, "upcoming");
+      status.replaceChildren();
+
+      if (upcoming.length > 0) {
+        upcomingList.append(...upcoming.map((e) => showItem(e, false)));
+        return;
+      }
+
+      // Sin fechas anunciadas: invitar a seguir la banda y mostrar los últimos shows
+      const empty = el("div", "shows-empty");
+      empty.append(el("p", "shows-empty-text", "Todavía no hay fechas anunciadas. Seguinos en Bandsintown y enterate primero del próximo show."));
+      const follow = el("a", "show-btn show-btn--solid", "Seguir a Black Smoke");
+      (follow as HTMLAnchorElement).href = `${artistUrl}?trigger=track`;
+      (follow as HTMLAnchorElement).target = "_blank";
+      (follow as HTMLAnchorElement).rel = "noopener";
+      empty.append(follow);
+      status.append(empty);
+
+      const recent = (await fetchEvents(artist, "past")).slice(-3).reverse();
+      if (recent.length > 0) {
+        pastList.append(...recent.map((e) => showItem(e, true)));
+        past.hidden = false;
+      }
+    } catch (err) {
+      console.error(err);
+      const fallback = el("a", "show-btn", "Ver los shows en Bandsintown");
+      (fallback as HTMLAnchorElement).href = artistUrl;
+      (fallback as HTMLAnchorElement).target = "_blank";
+      (fallback as HTMLAnchorElement).rel = "noopener";
+      status.replaceChildren(fallback);
+    }
+  }
+
+  document.addEventListener("astro:page-load", setupShows);
 </script>
 
-<style>
-    #shows {
-        background-color: rgb(16, 15, 17);
-        min-height: 785px;
+<style is:global>
+  /* Global porque los shows se arman con JavaScript; todo queda dentro de #shows */
+  #shows {
+    background-color: rgb(16, 15, 17);
+    color: var(--color-white);
+  }
+
+  /* .container trae el color de texto oscuro del sitio */
+  #shows .container {
+    color: var(--color-white);
+  }
+
+  #shows .shows-heading {
+    text-align: center;
+    font-size: 2.25rem;
+    margin-bottom: 3rem;
+    color: var(--color-white);
+  }
+
+  #shows .shows-loading,
+  #shows .shows-empty-text {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  #shows .shows-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  #shows .shows-empty-text {
+    margin: 0;
+  }
+
+  #shows .shows-list {
+    padding: 0;
+  }
+
+  #shows .show {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  #shows .show:first-child {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  #shows .show-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 64px;
+    line-height: 1;
+  }
+
+  #shows .show-day {
+    font-family: var(--font-title);
+    font-size: 2.4rem;
+  }
+
+  #shows .show-month {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #e05252;
+  }
+
+  #shows .show-year {
+    margin-top: 4px;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  #shows .show-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #shows .show-venue {
+    margin: 0 0 4px;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+
+  #shows .show-place {
+    margin: 0;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  #shows .show-btn {
+    flex-shrink: 0;
+    padding: 11px 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-white);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  #shows .show-btn:hover,
+  #shows .show-btn:focus-visible {
+    background: var(--color-white);
+    border-color: var(--color-white);
+    color: var(--color-black);
+  }
+
+  #shows .show-btn--solid {
+    background: var(--color-red);
+    border-color: var(--color-red);
+  }
+
+  #shows .show-btn--solid:hover,
+  #shows .show-btn--solid:focus-visible {
+    background: var(--color-white);
+    border-color: var(--color-white);
+  }
+
+  #shows .shows-past {
+    margin-top: 4rem;
+  }
+
+  #shows .shows-past-heading {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 1.25rem;
+  }
+
+  #shows .shows-list--past .show {
+    opacity: 0.6;
+    padding: 14px 0;
+  }
+
+  #shows .shows-all {
+    display: table;
+    margin: 1.5rem auto 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.75);
+    transition: color 0.25s;
+  }
+
+  #shows .shows-all:hover,
+  #shows .shows-all:focus-visible {
+    color: var(--color-white);
+  }
+
+  #shows .shows-list--past .show-day {
+    font-size: 1.8rem;
+  }
+
+  @media (max-width: 639px) {
+    #shows .show {
+      flex-wrap: wrap;
+      gap: 16px;
     }
+
+    /* Alinea el botón de cada show con el texto, al lado de la fecha */
+    #shows .show .show-btn {
+      margin-left: 80px;
+    }
+  }
 </style>

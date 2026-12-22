@@ -1,5 +1,4 @@
 ---
-import BannerTop from "./BannerTop.astro";
 import { Image } from "astro:assets";
 import logo from "../img/logo.png";
 import {
@@ -11,7 +10,7 @@ import {
 ---
 
 <script
-  src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"
+  src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.8.2/dist/alpine.min.js"
   defer></script>
 
 <header
@@ -20,14 +19,12 @@ import {
   class="sticky top-0 z-50 w-full bg-black text-white shadow"
   transition:persist
 >
-  <BannerTop />
-
   <!-- ===================== -->
   <!-- NIVEL 1: LOGO + AUTH -->
   <!-- ===================== -->
   <div class="border-b border-neutral-700">
     <div
-      class="relative h-[64px] max-w-screen-xl mx-auto px-4 lg:px-6 flex items-center"
+      class="relative h-[64px] lg:h-[76px] max-w-screen-xl mx-auto px-4 lg:px-6 flex items-center"
     >
       <!-- Logo centrado -->
       <div class="absolute inset-0 flex items-center justify-center">
@@ -35,7 +32,7 @@ import {
           <Image
             src={logo}
             alt="Black Smoke Logo"
-            class="h-[32px] w-auto object-contain"
+            class="h-[38px] lg:h-[46px] w-auto object-contain"
           />
         </a>
       </div>
@@ -110,7 +107,7 @@ import {
       href="https://blacksmokeuy.myshopify.com/"
       target="_blank"
     >
-      Tienda
+      Merch
     </a>
   </nav>
 
@@ -138,7 +135,7 @@ import {
         href="https://blacksmokeuy.myshopify.com/"
         target="_blank"
       >
-        Tienda
+        Merch
       </a>
     </nav>
   </div>

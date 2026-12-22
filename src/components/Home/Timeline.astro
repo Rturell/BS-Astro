@@ -1,0 +1,353 @@
+---
+import Record from "../Record.astro";
+import blackSmokeCover from "../../img/BlackSmokeDisc.jpg";
+import hastaElFinalCover from "../../img/HastaElFinalDisc.jpg";
+import fuegoCover from "../../img/bs-FUEGO.png";
+import nadaEsIgualCover from "../../img/bs-NADA.jpg";
+
+interface Milestone {
+  date: string;
+  title: string;
+  text: string;
+  cover?: ImageMetadata;
+  disc?: string;
+  href?: string;
+}
+
+// La historia de la banda, de la más vieja a la más nueva.
+// Los discos llevan tapa y link a su página para escuchar.
+const milestones: Milestone[] = [
+  {
+    date: "2014",
+    title: "Nace Black Smoke",
+    text: "Rodrigo y Andrés arman la banda en Montevideo.",
+  },
+  {
+    date: "2014",
+    title: "Se suma Gonza",
+    text: "Gonzalo Núñez a la voz.",
+  },
+  {
+    date: "31 oct 2014",
+    title: "Primer show",
+    text: "Espacio Socio Cultural Carlos Alfredo, Canelones.",
+  },
+  {
+    date: "22 dic 2015",
+    title: "Álbum debut",
+    text: "Black Smoke.",
+    disc: "Black Smoke",
+    cover: blackSmokeCover,
+    href: "/escuchar/black-smoke",
+  },
+  {
+    date: "10 dic 2016",
+    title: "Invitados de Rata Blanca",
+    text: "Montevideo Music Box.",
+  },
+  {
+    date: "24 ago 2017",
+    title: "Invitados de Mr. Big",
+    text: "Montevideo Music Box.",
+  },
+  {
+    date: "14 jun 2019",
+    title: "2do disco",
+    text: "Hasta el Final.",
+    disc: "Hasta el Final",
+    cover: hastaElFinalCover,
+    href: "/escuchar/hasta-el-final",
+  },
+  {
+    date: "13 jul 2019",
+    title: "Presentación en la Zitarrosa",
+    text: "Lanzamos Hasta el Final en vivo en la Sala Zitarrosa.",
+  },
+  {
+    date: "nov – dic 2019",
+    title: "Gira por Chile",
+    text: "Iquique, Santiago, Valdivia y Temuco.",
+  },
+  {
+    date: "ene 2023",
+    title: "Se suma Diego",
+    text: "Diego Spinelli a la batería.",
+  },
+  {
+    date: "22 feb 2023",
+    title: "Invitados de Enforcer",
+    text: "Midas. Primer show de Diego.",
+  },
+  {
+    date: "2025",
+    title: "Fuego",
+    text: "Arranca una nueva etapa, con un single detrás de otro.",
+    disc: "Fuego",
+    cover: fuegoCover,
+    href: "/escuchar/fuego",
+  },
+  {
+    date: "2026",
+    title: "EP Nada es Igual",
+    text: "4 nuevos temas.",
+    disc: "Nada es Igual",
+    cover: nadaEsIgualCover,
+    href: "/escuchar/nada-es-igual",
+  },
+];
+---
+
+<section class="timeline" data-timeline>
+  <div class="timeline-header">
+    <h2 class="timeline-heading">Algo de nuestra historia</h2>
+    <div class="timeline-arrows">
+      <button type="button" class="timeline-arrow" data-dir="-1" aria-label="Hitos anteriores">←</button>
+      <button type="button" class="timeline-arrow" data-dir="1" aria-label="Hitos siguientes">→</button>
+    </div>
+  </div>
+
+  <div class="timeline-scroller" tabindex="0" aria-label="Línea de tiempo de la banda">
+    <ol class="timeline-track">
+      {
+        milestones.map((m, i) => (
+          <li class="milestone" style={`--i: ${i}`}>
+            <span class="milestone-dot" aria-hidden="true" />
+            <p class="milestone-date">{m.date}</p>
+            <h3 class="milestone-title">{m.title}</h3>
+            <p class="milestone-text">{m.text}</p>
+            {m.cover && m.href && (
+              <a class="milestone-cover" href={m.href} aria-label={`Escuchar ${m.disc}`}>
+                <Record cover={m.cover} alt={`Arte de tapa de ${m.disc}`} width={400} />
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  // Los hitos entran en cascada al verse la sección; la línea roja se llena
+  // a medida que se recorre la línea de tiempo hacia la derecha
+  function setupTimeline() {
+    const timeline = document.querySelector<HTMLElement>("[data-timeline]");
+    if (!timeline) return;
+    const scroller = timeline.querySelector<HTMLElement>(".timeline-scroller")!;
+    const arrows = timeline.querySelectorAll<HTMLButtonElement>(".timeline-arrow");
+
+    function update() {
+      const max = scroller.scrollWidth - scroller.clientWidth;
+      const seen = (scroller.scrollLeft + scroller.clientWidth) / scroller.scrollWidth;
+      scroller.style.setProperty("--progress", Math.min(1, seen).toFixed(3));
+      arrows[0].disabled = scroller.scrollLeft <= 2;
+      arrows[1].disabled = scroller.scrollLeft >= max - 2;
+    }
+
+    arrows.forEach((arrow) =>
+      arrow.addEventListener("click", () => {
+        const step = scroller.clientWidth * 0.8 * Number(arrow.dataset.dir);
+        scroller.scrollBy({ left: step, behavior: "smooth" });
+      }),
+    );
+    scroller.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      timeline.classList.add("is-visible");
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        timeline.classList.add("is-visible");
+        observer.disconnect();
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(timeline);
+  }
+
+  document.addEventListener("astro:page-load", setupTimeline);
+</script>
+
+<style>
+  .timeline {
+    margin-top: 4rem;
+    color: var(--color-white);
+  }
+
+  .timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 1.75rem;
+  }
+
+  .timeline-heading {
+    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+    text-transform: none;
+    letter-spacing: 0.5px;
+    margin: 0;
+    color: var(--color-white);
+  }
+
+  .timeline-arrows {
+    display: flex;
+    gap: 10px;
+  }
+
+  .timeline-arrow {
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: transparent;
+    color: var(--color-white);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      opacity 0.25s;
+  }
+
+  .timeline-arrow:hover:not(:disabled) {
+    background: var(--color-white);
+    color: var(--color-black);
+  }
+
+  .timeline-arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  /* Franja que se desliza de costado, con los bordes desvanecidos */
+  .timeline-scroller {
+    --progress: 0;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+
+  .timeline-scroller:focus-visible {
+    outline: 2px solid var(--color-red);
+    outline-offset: 4px;
+  }
+
+  .timeline-track {
+    position: relative;
+    display: flex;
+    width: max-content;
+    padding: 0 18% 0 0;
+    margin: 0;
+  }
+
+  /* Línea: gris de fondo, roja hasta donde se recorrió */
+  .timeline-track::before,
+  .timeline-track::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .timeline-track::after {
+    background: var(--color-red);
+    transform-origin: left;
+    transform: scaleX(var(--progress));
+    box-shadow: 0 0 10px rgba(185, 35, 35, 0.6);
+    transition: transform 0.2s linear;
+  }
+
+  .milestone {
+    position: relative;
+    flex: 0 0 180px;
+    padding: 26px 24px 0 0;
+    scroll-snap-align: start;
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i) * 90ms);
+  }
+
+  .timeline.is-visible .milestone {
+    opacity: 1;
+    transform: none;
+  }
+
+  .milestone-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-red);
+    border: 2px solid var(--color-red);
+    box-shadow: 0 0 0 4px rgba(145, 47, 47, 0.25);
+  }
+
+  .milestone-date {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #e05252;
+    margin: 0 0 6px;
+  }
+
+  .milestone-title {
+    font-family: var(--font-title);
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.15;
+    margin: 0 0 6px;
+  }
+
+  .milestone-text {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.72);
+    margin: 0;
+  }
+
+  .milestone-cover {
+    display: block;
+    width: 120px;
+    margin-top: 12px;
+  }
+
+  /* En el celular se desliza con el dedo: las flechas no hacen falta */
+  @media (max-width: 639px) {
+    .timeline-arrows {
+      display: none;
+    }
+
+    .milestone {
+      flex-basis: 160px;
+      padding-right: 20px;
+    }
+
+    .milestone-cover {
+      width: 110px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .milestone,
+    .timeline-track::after {
+      transition: none;
+    }
+  }
+</style>

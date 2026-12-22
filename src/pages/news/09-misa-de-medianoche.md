@@ -3,7 +3,7 @@ layout: '../../layouts/NewsLayout.astro'
 author: Rodrigo Turell
 date: Martes, 26 de Noviembre, 2024
 title: Misa de Medianoche!
-img: 'https://i.ibb.co/mRKNgQT/Post-Instagram.png'
+img: 'post-instagram.png'
 alt: Flyer del show Misa de Medianoche de Black Smoke
 description: Cerramos el 2024 y festejamos 10 años de vida con grandes bandas amigas. Pensaban que nos nos íbamos a ver más este año?...
 ---
@@ -37,7 +37,7 @@ description: Cerramos el 2024 y festejamos 10 años de vida con grandes bandas a
 </div>
 
 
-![Afiche del show. Sábado 21 de diciembre Misa de Medianoche](https://i.ibb.co/mRKNgQT/Post-Instagram.png)
+![Afiche del show. Sábado 21 de diciembre Misa de Medianoche](/news/post-instagram.jpg)
 
 <style>
 

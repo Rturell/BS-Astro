@@ -1,0 +1,51 @@
+---
+// Cabecera de la noticia: link a todas las noticias y la fecha entre filetes
+interface Props {
+  date?: string;
+}
+
+const { date } = Astro.props;
+---
+
+<header class="masthead">
+  <div class="masthead-top">
+    <a class="masthead-back" href="/allnews">← Todas las noticias</a>
+  </div>
+  {date && <p class="masthead-date">{date}</p>}
+</header>
+
+<style>
+  .masthead {
+    text-align: center;
+    padding: 18px 0 14px;
+    border-bottom: 4px double var(--ink);
+    margin-bottom: 40px;
+  }
+
+  .masthead-top {
+    padding-bottom: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--ink);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .masthead-back {
+    color: var(--ink);
+  }
+
+  .masthead-back:hover {
+    color: var(--color-red);
+  }
+
+  .masthead-date {
+    margin: 14px 0 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+</style>

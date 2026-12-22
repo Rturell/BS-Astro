@@ -3,7 +3,7 @@ layout: '../../layouts/NewsLayout.astro'
 author: Rodrigo Turell
 date: DOMINGO, 13 DE OCTUBRE, 2024
 title: Rata Blanca en Uruguay! 🔥
-img: 'https://i.ibb.co/B25T6sf/Rata-Blanca-Black-Smoke-Post.jpg'
+img: 'rata-blanca-black-smoke-post.jpg'
 alt: Flyer del show de Rata Blanca con Black Smoke en Uruguay
 description: Tenemos un notición para contarte! Vuelve Rata Blanca a Uruguay y para nosotros es un placer, un honor, un privilegio, una alegría inmensa, un orgullo y una...
 ---
@@ -47,7 +47,7 @@ description: Tenemos un notición para contarte! Vuelve Rata Blanca a Uruguay y 
 </div>
 
 
-![Afiche del show. Sábado 21 de diciembre Rata Blanca y Black Smoke en MMbox](https://i.ibb.co/B25T6sf/Rata-Blanca-Black-Smoke-Post.jpg)
+![Afiche del show. Sábado 21 de diciembre Rata Blanca y Black Smoke en MMbox](/news/rata-blanca-black-smoke-post.jpg)
 
 <style>
 

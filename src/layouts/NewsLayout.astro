@@ -1,66 +1,221 @@
 ---
+import { Image } from "astro:assets";
 import Layout from "./Layout.astro";
-const { frontmatter } = Astro.props;
+import Masthead from "../components/news/Masthead.astro";
+import NewspaperFonts from "../components/news/NewspaperFonts.astro";
+import { editionFromUrl, getNewsPosts } from "../data/news";
+import "../components/news/newspaper.css";
+
+const { frontmatter, url } = Astro.props;
+const edition = editionFromUrl(url ?? Astro.url.pathname);
+const more = (await getNewsPosts()).filter((p) => p.edition !== edition).slice(0, 3);
 ---
 
-<Layout
-  title={`${frontmatter.title} | Black Smoke`}
-  description={frontmatter.description}
->
-  <section class="news-post">
-    <div class="container p-10 mt-10 m-auto">
-      <div class="mb-[70px]">
-        <a class="back-btn" href="/allnews">Volver a Noticias</a>
-      </div>
-      <div class="post-date pb-2">{frontmatter.date}</div>
-      <h1 class="text-5xl mb-8">{frontmatter.title}</h1>
-      <div class="content">
-        <slot />
-      </div>
+<Layout title={`${frontmatter.title} | Black Smoke`} description={frontmatter.description}>
+  <NewspaperFonts slot="head" />
+
+  <section class="paper news-post">
+    <div class="paper-sheet">
+      <Masthead date={frontmatter.date} />
+
+      <article class="article">
+        <p class="kicker">Noticias</p>
+        <h1 class="headline article-headline">{frontmatter.title}</h1>
+
+        <div class="content">
+          <slot />
+        </div>
+
+        <p class="article-end" aria-hidden="true">■</p>
+      </article>
+
+      {
+        more.length > 0 && (
+          <aside class="more">
+            <h2 class="more-heading">Más noticias</h2>
+            <ul class="more-list">
+              {more.map((post) => (
+                <li>
+                  <a href={post.url} class="more-item">
+                    <Image
+                      class="more-photo"
+                      src={post.image as any}
+                      width={400}
+                      height={260}
+                      alt={post.frontmatter.alt || post.frontmatter.title}
+                    />
+                    <span class="dateline">{post.frontmatter.date}</span>
+                    <span class="headline more-title">{post.frontmatter.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
     </div>
   </section>
 </Layout>
 
 <style>
-  .news-post {
-    background-color: rgb(14, 14, 14);
+  /* Cabecera, artículo y "Más noticias" en la misma columna de lectura */
+  .news-post .paper-sheet {
+    max-width: 800px;
   }
 
-  .container {
-    width: 90% !important;
-    max-width: 800px !important;
-    margin: auto;
-    padding: 4rem 0 4rem 0;
+  .article-headline {
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    line-height: 1.05;
+    padding-bottom: 24px;
+    margin: 10px 0 32px;
+    border-bottom: 1px solid var(--ink);
   }
 
-  .post-date {
-    color: white;
-    font-size: 0.875rem;
+
+
+  .article-end {
+    margin: 32px 0 0;
+    text-align: right;
+    color: var(--color-red);
   }
 
-  h1 {
-    color: white;
+  .more {
+    margin-top: 72px;
+    padding-top: 18px;
+    border-top: 4px double var(--ink);
   }
 
+  .more-heading {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 0 0 22px;
+  }
+
+  .more-list {
+    display: grid;
+    gap: 28px;
+    padding: 0;
+  }
+
+  .more-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--ink);
+  }
+
+  .more-photo {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .more-title {
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  .more-item:hover .more-title {
+    color: var(--color-red);
+  }
+
+  @media (min-width: 768px) {
+    .more-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .more-list li + li {
+      padding-left: 28px;
+      border-left: 1px solid var(--rule);
+    }
+  }
+
+  /* El cuerpo viene de cada .md: estilos globales, pero solo dentro del artículo */
   .content {
-    color: white;
-    font-size: 18px;
+    font-size: 1.12rem;
+    line-height: 1.7;
   }
 
-  .content p {
-    color: white;
-    margin-bottom: 50px;
+  .content :global(p) {
+    color: var(--ink);
+    margin: 0 0 1.1em;
   }
 
-  .back-btn {
+
+
+  .content :global(img) {
+    width: 100%;
+    height: auto;
+    margin: 1.5em 0 0.5em;
+    border: 1px solid var(--rule);
+  }
+
+  .content :global(iframe) {
+    max-width: 100%;
+    margin: 1.5em 0;
+  }
+
+  .content :global(a) {
+    color: var(--color-red);
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+  }
+
+  .content :global(h2),
+  .content :global(h3) {
+    font-family: var(--font-headline);
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink);
+    margin: 1.6em 0 0.5em;
+  }
+
+  .content :global(strong) {
+    font-weight: 600;
+  }
+
+  /* Las noticias se escribieron para fondo negro: amarillos y botones blancos pasan a tinta */
+  .content :global(.text-yellow-500) {
+    color: var(--color-red) !important;
+  }
+
+  .content :global(.text-white) {
+    color: var(--ink) !important;
+  }
+
+  .content :global(.secondary-btn),
+  .content :global(a.bg-white) {
     display: inline-block;
-    border: 1px solid white;
-    padding: 10px;
-    color: white;
+    padding: 12px 22px !important;
+    margin: 0.5em 0 1em;
+    border: 1px solid var(--ink) !important;
+    border-radius: 0 !important;
+    background: var(--ink) !important;
+    color: var(--paper) !important;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none !important;
   }
 
-  .back-btn:hover {
-    background-color: white;
-    color: black;
+  .content :global(.secondary-btn:hover),
+  .content :global(a.bg-white:hover) {
+    background: var(--color-red) !important;
+    border-color: var(--color-red) !important;
+    color: var(--color-white) !important;
+  }
+
+  .content :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    margin: 2em 0;
   }
 </style>

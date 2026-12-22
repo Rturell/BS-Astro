@@ -1,83 +1,204 @@
 ---
-import Layout from "../layouts/Layout.astro";
 import { Image } from "astro:assets";
-const posts = await Astro.glob("../pages/news/*.md");
+import Layout from "../layouts/Layout.astro";
+import NewspaperFonts from "../components/news/NewspaperFonts.astro";
+import { getNewsPosts } from "../data/news";
+import "../components/news/newspaper.css";
 
-// News posts' "img" frontmatter is either a full remote URL (older posts,
-// hosted externally) or just a filename (newer posts, living in
-// src/img/news/) — resolve the latter to the actual optimizable image.
-const localNewsImages = import.meta.glob<{ default: ImageMetadata }>(
-  "../img/news/*.{jpg,jpeg,png,webp}",
-  { eager: true },
-);
-
-function resolvePostImage(img: string) {
-  if (img.startsWith("http")) return img;
-  const entry = Object.entries(localNewsImages).find(([path]) =>
-    path.endsWith(`/${img}`),
-  );
-  return entry ? entry[1].default : img;
-}
+// La última noticia como nota principal y el resto en tarjetas
+const [lead, ...rest] = await getNewsPosts();
 ---
 
-<Layout title="All News">
-  <div id="news">
-    <div class="container">
-      <div>
-        <h2 class="mb-10 text-center text-4xl text-white">Noticias</h2>
-      </div>
+<Layout title="Noticias | Black Smoke" description="Todas las noticias de Black Smoke.">
+  <NewspaperFonts slot="head" />
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+  <section class="paper paper--white all-news">
+    <div class="paper-sheet">
+      <header class="news-header">
+        <h1 class="news-heading">Noticias</h1>
+      </header>
+
+      {
+        lead && (
+          <a class="lead" href={lead.url}>
+            <Image
+              class="lead-photo"
+              src={lead.image as any}
+              width={1000}
+              height={640}
+              alt={lead.frontmatter.alt || lead.frontmatter.title}
+            />
+            <div class="lead-text">
+              <p class="kicker">Última noticia</p>
+              <h2 class="headline lead-title">{lead.frontmatter.title}</h2>
+              <p class="lead-description">{lead.frontmatter.description}</p>
+              <p class="dateline">{lead.frontmatter.date}</p>
+            </div>
+          </a>
+        )
+      }
+
+      <ul class="columns">
         {
-          posts.reverse().map((post) => (
-            <article class="transition transform hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:transform-none">
-              <a href={post.url} class="card rounded-lg shadow-xl">
+          rest.map((post) => (
+            <li>
+              <a class="story" href={post.url}>
                 <Image
-                  class="card-img object-cover object-top"
-                  src={resolvePostImage(post.frontmatter.img) as any}
+                  class="story-photo"
+                  src={post.image as any}
                   width={500}
-                  height={250}
+                  height={300}
                   loading="lazy"
                   alt={post.frontmatter.alt || post.frontmatter.title}
                 />
-
-                <div class="card-body">
-                  <div class="card-date text-white uppercase">
-                    {post.frontmatter.date}
-                  </div>
-                  <h3 class="font-bold text-xl my-2 text-yellow-500 uppercase">
-                    {post.frontmatter.title}
-                  </h3>
-                  <p class="mb-5 text-white">{post.frontmatter.description}</p>
+                <div class="story-body">
+                  <span class="dateline">{post.frontmatter.date}</span>
+                  <h3 class="headline story-title">{post.frontmatter.title}</h3>
+                  <p class="story-description">{post.frontmatter.description}</p>
                 </div>
               </a>
-            </article>
+            </li>
           ))
         }
-      </div>
+      </ul>
     </div>
-  </div>
+  </section>
 </Layout>
 
 <style>
-  #news {
-    min-height: 100vh;
-    background-color: rgb(9, 9, 9);
+  /* El mismo aire arriba que las secciones de la home */
+  .all-news .paper-sheet {
+    padding-top: 6rem;
   }
 
-  .card-img {
+  .news-header {
+    padding-bottom: 12px;
+    margin-bottom: 36px;
+    border-bottom: 4px double var(--ink);
+  }
+
+  .news-heading {
+    font-family: var(--font-headline);
+    font-weight: 900;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .lead {
+    display: grid;
+    gap: 24px;
+    padding-bottom: 36px;
+    margin-bottom: 36px;
+    border-bottom: 4px double var(--ink);
+    color: var(--ink);
+  }
+
+  .lead-photo {
     width: 100%;
-    height: 200px;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
   }
 
-  .card-date {
-    font-size: 12px;
+  .lead-title {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    margin: 10px 0 16px;
   }
 
-  .card-body {
-    background-color: rgb(38, 38, 38);
-    padding: 30px;
+  .lead-description {
+    font-size: 1.15rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0 0 16px;
+  }
+
+  .lead:hover .lead-title {
+    color: var(--color-red);
+  }
+
+  .columns {
+    display: grid;
+    gap: 32px;
+    padding: 0;
+  }
+
+  /* Cada noticia es una tarjeta con sombra suave que se levanta con el hover */
+  .story {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--color-white);
+    color: var(--ink);
+    box-shadow:
+      0 1px 2px rgba(27, 24, 21, 0.06),
+      0 10px 28px -10px rgba(27, 24, 21, 0.22);
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s;
+  }
+
+  .story:hover,
+  .story:focus-visible {
+    transform: translateY(-4px);
+    box-shadow:
+      0 2px 4px rgba(27, 24, 21, 0.08),
+      0 22px 44px -14px rgba(27, 24, 21, 0.32);
+  }
+
+  .story-photo {
+    width: 100%;
+    aspect-ratio: 5 / 3;
+    height: auto;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .story-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 22px 24px;
+  }
+
+  .story-title {
+    font-size: 1.35rem;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .story-description {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .story:hover .story-title {
+    color: var(--color-red);
+  }
+
+  @media (min-width: 768px) {
+    .columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .lead {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    .columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 </style>

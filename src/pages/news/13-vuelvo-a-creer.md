@@ -3,7 +3,7 @@ layout: '../../layouts/NewsLayout.astro'
 author: Rodrigo Turell
 date: Lunes, 24 de Noviembre, 2025
 title: 🎶 Vuelvo a Creer – Nuevo Single!
-img: 'https://i.ibb.co/RkhsLG4k/bs-VUELVO.jpg'
+img: 'bs-vuelvo.jpg'
 alt: Arte de tapa del single Vuelvo a Creer de Black Smoke
 description: Hoy lanzamos Vuelvo a Creer! Un nuevo tema que abre otra puerta dentro del universo de la banda. Esta canción explora...
 ---
@@ -15,7 +15,7 @@ description: Hoy lanzamos Vuelvo a Creer! Un nuevo tema que abre otra puerta den
 	<p>La batería fue grabada en Mastodonte; voces y coros en Cuarto Tavella; guitarras y bajo en White Smoke Studios y fue mezclado y masterizado por Nicolas Demczylo.</p>
 </div>
 
-![Arte de tapa, Deja Vu](https://i.ibb.co/RkhsLG4k/bs-VUELVO.jpg)
+![Arte de tapa, Deja Vu](/news/bs-vuelvo.jpg)
 
 <div class="row">
 		<a href="/escuchar/vuelvo-a-creer" class="text-black bg-white hover:bg-black hover:text-white focus:ring-4 focus:ring-black-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-5 focus:outline-none">ESCUCHALO ACÁ 🔥 </a>
