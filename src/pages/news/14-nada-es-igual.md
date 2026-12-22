@@ -19,13 +19,13 @@ description: Hoy lanzamos Nada Es Igual! Un nuevo tema que marca el cierre de es
 </div>
 
 <div class="row">
-	<a href="https://blacksmoke.fanlink.tv/nada-es-igual" target="_blank">
+	<a href="/escuchar/nada-es-igual">
 		<img src="https://i.ibb.co/TDPckwBG/bs-NADA.jpg" alt="Arte de tapa, Nada Es Igual" />
 	</a>
 </div>
 
 <div class="row">
-	<a href="https://blacksmoke.fanlink.tv/nada-es-igual" target="_blank" class="text-black bg-white hover:bg-black hover:text-white focus:ring-4 focus:ring-black-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-5 focus:outline-none">ESCUCHALO EN TODAS LAS PLATAFORMAS 🔥</a>
+	<a href="/escuchar/nada-es-igual" class="text-black bg-white hover:bg-black hover:text-white focus:ring-4 focus:ring-black-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-5 focus:outline-none">ESCUCHALO EN TODAS LAS PLATAFORMAS 🔥</a>
 </div>
 
 ---

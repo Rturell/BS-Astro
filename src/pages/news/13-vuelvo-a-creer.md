@@ -18,7 +18,7 @@ description: Hoy lanzamos Vuelvo a Creer! Un nuevo tema que abre otra puerta den
 ![Arte de tapa, Deja Vu](https://i.ibb.co/RkhsLG4k/bs-VUELVO.jpg)
 
 <div class="row">
-		<a href="https://blacksmoke.fanlink.tv/vuelvo-a-creer" target="_blank" class="text-black bg-white hover:bg-black hover:text-white focus:ring-4 focus:ring-black-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-5 focus:outline-none">ESCUCHALO ACÁ 🔥 </a>
+		<a href="/escuchar/vuelvo-a-creer" class="text-black bg-white hover:bg-black hover:text-white focus:ring-4 focus:ring-black-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-5 focus:outline-none">ESCUCHALO ACÁ 🔥 </a>
 </div>
 
 <div class="row credits">

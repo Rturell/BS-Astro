@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import Record from "./Record.astro";
 import artWork from "../../src/img/bs-NADA.jpg"; // actualizar artwork
 ---
 
@@ -10,22 +10,21 @@ import artWork from "../../src/img/bs-NADA.jpg"; // actualizar artwork
       <div class="flex gap-4">
         <a
           class="primary-btn"
-          href="https://blacksmoke.fanlink.tv/nada-es-igual"
-          target="_blank">Escuchar EP</a
+          href="/escuchar/nada-es-igual">Escuchar EP</a
         >
       </div>
     </div>
     <hr class="my-8" />
     <p class="text-album mb-3">
-      <a href="https://blacksmoke.fanlink.tv/fuego" target="_blank">01. Fuego</a
+      <a href="/escuchar/fuego">01. Fuego</a
       >
-      <a href="https://blacksmoke.fanlink.tv/deja-vu" target="_blank"
+      <a href="/escuchar/deja-vu"
         >02. Deja Vu</a
       >
-      <a href="https://blacksmoke.fanlink.tv/vuelvo-a-creer" target="_blank"
+      <a href="/escuchar/vuelvo-a-creer"
         >03. Vuelvo a Creer</a
       >
-      <a href="https://blacksmoke.fanlink.tv/nada-es-igual" target="_blank"
+      <a href="/escuchar/nada-es-igual"
         >04. Nada es Igual</a
       >
     </p>
@@ -41,24 +40,23 @@ import artWork from "../../src/img/bs-NADA.jpg"; // actualizar artwork
     </div>
   </div>
   <div class="-order-1 md:order-1">
-    <Image
-      src={artWork}
-      alt="Arte de tapa de Nada Es Igual - Black Smoke"
-      width={900}
-      height={900}
-      loading="lazy"
-    />
+    <a class="disc-record" href="/escuchar/nada-es-igual">
+      <Record
+        cover={artWork}
+        alt="Arte de tapa de Nada Es Igual - Black Smoke"
+        width={900}
+      />
+    </a>
   </div>
 </div>
 
 <style>
-  img {
+  .disc-record {
+    display: block;
     width: 100%;
-    height: auto;
-    max-width: 600px;
-    border: 15px solid white;
-    box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+    max-width: 810px;
   }
+
 
   .text-album {
     display: flex;

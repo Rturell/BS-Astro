@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import Record from "./Record.astro";
 import artWork from "../../src/img/BlackSmokeDisc.jpg";
 ---
 
@@ -19,8 +19,7 @@ import artWork from "../../src/img/BlackSmokeDisc.jpg";
                     </a>
                     <a
                         class="primary-btn text-sm"
-                        href="https://blacksmoke.fanlink.tv/black-smoke"
-                        target="_blank">Stream Album</a
+                        href="/escuchar/black-smoke">Stream Album</a
                     >
                 </div>
             </div>
@@ -71,24 +70,26 @@ import artWork from "../../src/img/BlackSmokeDisc.jpg";
             </div>
         </div>
         <div class="-order-1 md:order-1">
-            <Image
-                src={artWork}
-                alt="Arte de tapa del primer disco de Black Smoke"
-            />
+            <a class="disc-record" href="/escuchar/black-smoke">
+                <Record
+                    cover={artWork}
+                    alt="Arte de tapa del primer disco de Black Smoke"
+                    width={900}
+                />
+            </a>
         </div>
     </div>
 </div>
 
 <style>
+    .disc-record {
+        display: block;
+        width: 100%;
+        max-width: 810px;
+    }
+
     .disc {
         margin-top: 5rem;
-    }
-    img {
-        width: 100%;
-        height: auto;
-        max-width: 600px;
-        border: 15px solid white;
-        box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
     }
 
     .text-album {

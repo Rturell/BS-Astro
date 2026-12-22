@@ -1,0 +1,173 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PlatformIcon from "../../components/PlatformIcon.astro";
+import Record from "../../components/Record.astro";
+import { platforms, releases } from "../../data/releases";
+
+// Se renderiza en el servidor: el header usa Clerk, que no anda en páginas estáticas
+export const prerender = false;
+
+const release = releases.find((r) => r.slug === Astro.params.slug);
+if (!release) return new Response(null, { status: 404 });
+---
+
+<Layout
+  title={`${release.title} | Black Smoke`}
+  description={`Escuchá ${release.title} de Black Smoke en Spotify, Apple Music, YouTube Music y todas las plataformas.`}
+  image={release.cover}
+>
+  <section class="listen-page">
+    <div class="listen">
+      <div class="listen-record">
+        <Record
+          cover={release.cover}
+          alt={`Arte de tapa de ${release.title} - Black Smoke`}
+          mode="spin"
+          width={900}
+        />
+      </div>
+
+      <div class="listen-info">
+        <p class="listen-meta">{release.type} · {release.year}</p>
+        <h1>{release.title}</h1>
+        <p class="listen-artist">Black Smoke</p>
+
+        <ul class="listen-links">
+          {
+            platforms.map((platform) => (
+              <li>
+                <a href={release.links[platform.key]} target="_blank" rel="noopener">
+                  <span class="listen-platform">
+                    <PlatformIcon platform={platform.key} />
+                    {platform.name}
+                  </span>
+                  <span class="listen-cta">Escuchar</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <a class="listen-all" href="/escuchar">← Toda la discografía</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .listen-page {
+    min-height: 75vh;
+    background: var(--color-white);
+    padding: 56px 16px 96px;
+    overflow: hidden;
+  }
+
+  .listen {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .listen-record {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .listen-meta {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--color-red);
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 4.5rem);
+    line-height: 1;
+    margin: 10px 0 8px;
+    color: var(--color-black);
+  }
+
+  .listen-artist {
+    font-size: 1.05rem;
+    color: #6b6b6b;
+    margin-bottom: 32px;
+  }
+
+  .listen-links {
+    padding: 0;
+    border-top: 2px solid var(--color-black);
+  }
+
+  .listen-links li {
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .listen-links a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 4px;
+    color: var(--color-black);
+    font-weight: 600;
+    transition:
+      padding 0.25s,
+      background-color 0.25s;
+  }
+
+  .listen-links a:hover,
+  .listen-links a:focus-visible {
+    padding-left: 12px;
+    padding-right: 12px;
+    background-color: #f5f5f5;
+  }
+
+  .listen-platform {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .listen-cta {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border: 1px solid var(--color-black);
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  .listen-links a:hover .listen-cta,
+  .listen-links a:focus-visible .listen-cta {
+    background-color: var(--color-black);
+    color: var(--color-white);
+  }
+
+  .listen-all {
+    display: inline-block;
+    margin-top: 32px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-black);
+  }
+
+  .listen-all:hover {
+    color: var(--color-red);
+  }
+
+  @media (min-width: 900px) {
+    .listen {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 64px;
+    }
+
+    .listen-record {
+      max-width: none;
+    }
+  }
+</style>

@@ -20,7 +20,7 @@ description: Deja Vu es nuestro segundo single y a partir de hoy lo podés escuc
 ![Arte de tapa, Deja Vu](https://i.ibb.co/TDy1f29L/BLACK-SMOKE-DEJA-VU.jpg)
 
 <div class="row">
-		<a href="https://blacksmoke.fanlink.tv/deja-vu" target="_blank" class="text-black bg-white hover:bg-black hover:text-white focus:ring-4 focus:ring-black-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-5 focus:outline-none">ESCUCHAR DEJA VU 🔥 </a>
+		<a href="/escuchar/deja-vu" class="text-black bg-white hover:bg-black hover:text-white focus:ring-4 focus:ring-black-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-5 focus:outline-none">ESCUCHAR DEJA VU 🔥 </a>
 </div>
 
 <div class="row">
